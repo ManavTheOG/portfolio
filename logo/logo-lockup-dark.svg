@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 150" width="700" height="150" role="img" aria-label="Manav Dugar. A work in progress. By design.">
+  <title>Manav Dugar</title>
+  <g transform="translate(0 5) scale(1.4)">
+  <!-- the D: a crescent, thick on the right, tapering to two tips -->
+  <path d="M50 8A42 42 0 0 1 50 92A50 50 0 0 0 50 8Z" fill="#0e0e0d"/>
+  <!-- the M: structure, logic -->
+  <path d="M19 72V36L32.5 56L46 36V72" fill="none" stroke="#0e0e0d" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  <!-- the solid dot, and the open ring: what is still unfinished -->
+  <circle cx="60.5" cy="31" r="4.4" fill="#0e0e0d"/>
+  <circle cx="60.5" cy="69" r="5.2" fill="none" stroke="#0e0e0d" stroke-width="2"/>
+  <!-- the faint outline of the missing half, and two construction ticks -->
+  <path d="M50 8A42 42 0 0 0 50 92" fill="none" stroke="#0e0e0d" stroke-opacity=".35" stroke-width="1.6"/>
+  <path d="M50 0V5M50 95V100" stroke="#0e0e0d" stroke-width="1.2" opacity=".6"/>
+
+</g>
+  <text x="168" y="72" font-family="Bricolage Grotesque, Helvetica Neue, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="8" fill="#0e0e0d">MANAV DUGAR</text>
+  <text x="170" y="102" font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="4.2" fill="#0e0e0d" opacity=".7">A WORK IN PROGRESS. BY DESIGN.</text>
+</svg>

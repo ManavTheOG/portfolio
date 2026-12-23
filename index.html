@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manav Dugar — A work in progress. By design.</title>
+  <meta name="description" content="Manav Dugar is a Computer Science student who builds, designs and explores. This site is a work in progress, by design.">
+
+  <!-- Fonts from Google Fonts (a free font library).
+       If you're offline, the page still works with normal system fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wdth,wght@75..100,200..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+
+  <!-- The little icon in the browser tab (the logo, in the logo folder) -->
+  <link rel="icon" type="image/svg+xml" href="logo/favicon.svg">
+  <meta name="theme-color" content="#0e0e0d">
+
+  <!-- THE OPENING SEQUENCE: this tiny script decides, before anything is painted,
+       whether the intro should play. It plays once per browser tab, and never
+       when "reduce motion" is on. It only adds a class; script.js does the real work.
+       If JavaScript is off, this never runs and the site opens normally. -->
+  <script>
+    (function () {
+      try {
+        var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var seen = sessionStorage.getItem("manav-intro-seen");
+        if (!calm && !seen && window.requestAnimationFrame && "animate" in Element.prototype) {
+          document.documentElement.classList.add("intro-on");
+        }
+      } catch (error) { /* storage blocked: skip the intro, show the site */ }
+    })();
+  </script>
+
+  <!-- All the styling lives in this one file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<!--
+  ======================================================================
+  HOW TO READ / EDIT THIS FILE (for beginners)
+  ======================================================================
+  - Anything written inside a comment like this one is ignored by the browser.
+  - Each part of the page is a <section>. The comment above it tells you
+    what it is.
+  - To change TEXT: just edit the words between the tags.
+  - To change a LINK: edit the href="..." part.
+  - Anything marked "TODO" is a placeholder for you to replace.
+  - The look (colours, sizes, spacing) is all in style.css.
+  - THE THEME IS YIN AND YANG. Sections alternate: class="yin" is the dark
+    half (black), class="yang" is the light half (white). Swap the class on
+    a <section> and that section swaps colours.
+  - script.js adds the extras (opening sequence, moving split, swap button,
+    particles, guitar sound). The page still reads fine without it.
+  ======================================================================
+-->
+
+<body class="yin">
+
+  <!-- ================= THE FIRST FRAME (opening sequence) =================
+       Hidden unless the head script above switched it on. script.js drives it
+       from one clock. The words and shapes here are only the empty stage:
+       the big name and tagline are copied from the real hero at runtime, so
+       the last frame of the film is exactly the first frame of the site. -->
+  <div class="film" id="film">
+    <div class="film-stage" aria-hidden="true">
+      <div class="film-bg"></div>        <!-- black -->
+      <div class="film-wash"></div>      <!-- white, swept across -->
+      <div class="film-ink"></div>       <!-- black again, swept back to the middle -->
+
+      <!-- The symbol, built piece by piece. R = 60, lobes = 30, like the hero symbol. -->
+      <svg class="film-symbol" viewBox="-100 -100 200 200" width="200" height="200" focusable="false">
+        <g class="sym-rot">
+          <g class="sym-yang"><path d="M0 -60A60 60 0 0 0 0 60Z"/></g>
+          <g class="sym-yin"><path d="M0 -60A60 60 0 0 1 0 60Z"/></g>
+          <circle class="sym-ring" r="60" pathLength="100" transform="rotate(-90)"/>
+          <circle class="sym-lobe-top" cy="-30" r="30"/>
+          <circle class="sym-lobe-bot" cy="30" r="30"/>
+          <circle class="sym-dot-bot" cy="30" r="7.8"/>
+          <circle class="sym-dot-top" cy="-30" r="7.2" pathLength="100" transform="rotate(-90 0 -30)"/>
+        </g>
+      </svg>
+
+      <div class="film-pulse"></div>
+      <div class="film-type"></div>      <!-- copies of the hero name and tagline go here -->
+
+      <div class="film-line"></div>
+      <div class="film-edge"></div>
+      <div class="film-mark tl"></div><div class="film-mark tr"></div>
+      <div class="film-mark bl"></div><div class="film-mark br"></div>
+
+      <p class="film-meta film-meta-tl">Manav Dugar<br>Digital identity / Revision 01<br>An exercise in duality</p>
+      <p class="film-meta film-tc">00:00:00</p>
+      <p class="film-meta film-slate"></p>
+      <div class="film-grain"></div>
+    </div>
+    <!-- Two hairlines that travel outwards from the seam when the film opens at the end -->
+    <div class="film-seam l"></div><div class="film-seam r"></div>
+    <button class="film-skip" type="button">Skip intro ↗</button>
+  </div>
+
+  <!-- ================= TOP BAR ================= -->
+  <!-- THE LOGO: an M (structure) and a D (expression) with a solid dot and an open ring between them. Drawn once here and reused with <use href="#mark">. The files are also in the logo folder. -->
+  <svg class="sprite" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 100 100">
+    <!-- the D: a crescent, thick on the right, tapering to two tips -->
+    <path d="M50 8A42 42 0 0 1 50 92A50 50 0 0 0 50 8Z" fill="currentColor"/>
+    <!-- the M: structure and logic -->
+    <path d="M19 72V36L32.5 56L46 36V72" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <!-- between them, like the dots of a yin-yang: one solid, one still open -->
+    <circle cx="60.5" cy="31" r="4.4" fill="currentColor"/>
+    <circle cx="60.5" cy="69" r="5.2" fill="none" stroke="currentColor" stroke-width="2"/>
+    <!-- hover the logo and the open ring gets filled in -->
+    <circle cx="60.5" cy="69" r="3" fill="currentColor" style="opacity: var(--dot, 0); transition: opacity 0.35s"/>
+    <!-- the faint outline of the missing half -->
+    <path d="M50 8A42 42 0 0 0 50 92" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>
+  </symbol></svg>
+
+  <header class="topbar">
+    <a class="logo" href="#top" aria-label="Manav Dugar, back to top">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="wordmark">Manav Dugar</span>
+    </a>
+
+    <div class="bar-right">
+      <!-- Shows which section you are in (script.js fills it in) -->
+      <span class="here" aria-hidden="true"></span>
+      <!-- The swap button (script.js makes it work): turns every dark part light and every light part dark. -->
+      <button class="flip" type="button" aria-label="Swap yin and yang (dark and light)" aria-pressed="false" title="Swap yin and yang"></button>
+
+    <!-- The Index button. It opens the full-screen index below. Without JavaScript it still
+         works: it jumps to #index, and the CSS shows the index while that is the target. -->
+    <a class="menu-link" href="#index" role="button" aria-expanded="false" aria-controls="index">Index <span aria-hidden="true">+</span></a>
+    </div>
+  </header>
+
+  <!-- ================= THE INDEX (full-screen menu) =================
+       Same split as the hero: black half, white half, big type that inverts
+       across the seam. Each link has a one-line hint, taken from the page's own words. -->
+  <nav class="index" id="index" aria-label="Index">
+    <div class="index-inner">
+      <p class="index-label">Index — eight sections</p>
+      <a class="index-close" href="#top">Close <span aria-hidden="true">×</span></a>
+
+      <ol class="index-list">
+        <li style="--k:0"><a href="#top"><span class="n">01</span><span class="t">Hello</span><span class="h">A work in progress. By design.</span></a></li>
+        <li style="--k:1"><a href="#about"><span class="n">02</span><span class="t">A little about me</span><span class="h">Beyond the syllabus.</span></a></li>
+        <li style="--k:2"><a href="#explore"><span class="n">03</span><span class="t">Things I explore</span><span class="h">Five habits of attention.</span></a></li>
+        <li style="--k:3"><a href="#work"><span class="n">04</span><span class="t">Things I've built</span><span class="h">Labelled honestly.</span></a></li>
+        <li style="--k:4"><a href="#journey"><span class="n">05</span><span class="t">The journey</span><span class="h">Roughly, and not finished.</span></a></li>
+        <li style="--k:5"><a href="#beyond"><span class="n">06</span><span class="t">Beyond the screen</span><span class="h">Not everything is a repo.</span></a></li>
+        <li style="--k:6"><a href="#now"><span class="n">07</span><span class="t">On the bench</span><span class="h">What has my attention.</span></a></li>
+        <li style="--k:7"><a href="#contact"><span class="n">08</span><span class="t">Let's connect</span><span class="h">Have an interesting idea?</span></a></li>
+      </ol>
+
+      <div class="index-foot">
+        <button class="index-swap js-only" type="button">Swap yin &amp; yang</button>
+        <span class="js-only">Esc to close</span>
+      </div>
+    </div>
+    <!-- a small yin-yang riding the seam at the top, same symbol as the hero -->
+    <div class="index-symbol" aria-hidden="true"><div class="taiji"></div></div>
+  </nav>
+
+  <!-- A thin line down the right edge that fills as you scroll. It stops just short of 100%, on purpose. -->
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <!-- The cursor. On devices with a mouse the normal arrow is hidden and this little spinning
+       yin-yang is your pointer. The tag next to it says what you are over. -->
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring-tag" aria-hidden="true"></div>
+
+  <main>
+
+    <!-- ================= 01 · HELLO (the first thing people see) ================= -->
+    <section class="hero" id="top">
+
+      <!-- The yin-yang symbol, drawn with CSS only. It sits on the line where
+           the page splits into black and white. One of its two dots is only
+           an outline: it isn't finished yet. -->
+      <canvas class="field" aria-hidden="true"></canvas>
+
+      <div class="taiji-box" aria-hidden="true" title="Click to swap yin and yang">
+        <div class="taiji"></div>
+      </div>
+
+      <div class="wrap">
+        <p class="label">Manav, unfinished. <span class="accent">Revision 01</span></p>
+        <p class="label fig">Fig. 01 — a yin-yang with one dot still to draw.</p>
+
+        <!-- The big name. The page behind it is half black, half white, and the
+             letters invert themselves where they cross the line (see .name in style.css). -->
+        <h1 class="name" aria-label="Manav Dugar">
+          <span>Manav</span>
+          <span class="indent">Dugar</span>
+        </h1>
+
+        <div class="hero-foot">
+          <p class="tagline">A work in progress. <em>By design.</em></p>
+          <p class="intro">I like understanding how things work, figuring out how they could work better, and occasionally building something just to see what happens.</p>
+          <a class="scroll-cue" href="#about">Scroll to explore ↓</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= 02 · A LITTLE ABOUT ME ================= -->
+    <section class="section yang about" id="about">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">02</span> A little about me</p>
+
+        <!-- <s> draws a line through the text -->
+        <p class="cliche">
+          <s>Hi, I'm Manav, a passionate Computer Science student who loves technology.</s>
+          <span class="note">// Every portfolio opens like this. Let me try again.</span>
+        </p>
+
+        <p class="lede">I'm Manav. A Computer Science student with a habit of <em>exploring things beyond the syllabus.</em></p>
+
+        <div class="about-body">
+          <!-- A little diagram made from two circles -->
+          <figure class="venn" aria-hidden="true">
+            <div class="venn-outer"><span>everything else</span></div>
+            <div class="venn-inner"><span>syllabus</span></div>
+            <figcaption>Fig. 02 — the interesting part.</figcaption>
+          </figure>
+
+          <div class="about-text">
+            <p>Sometimes that means writing code. Sometimes it means experimenting with an interface, figuring out a technical problem, exploring an idea, or getting distracted by something interesting enough to build.</p>
+            <p>I enjoy the place where technology, creativity and problem-solving overlap. I like taking a loose idea, giving it structure, poking at it, and slowly turning it into something real.</p>
+            <p class="pull">I don't have one fixed destination. I'm more interested in what I'll make on the way there.</p>
+          </div>
+        </div>
+
+        <!-- TWO HALVES. Everything here comes from the lists elsewhere on the
+             page, just sorted into the two halves of the symbol. Hover a half and it grows. -->
+        <div class="duality">
+          <h3 class="duality-title">Two halves, one person.</h3>
+          <div class="duality-grid">
+            <div class="half yin">
+              <h4>Yin <span>the half that works things out</span></h4>
+              <ul>
+                <li>Python and problem-solving</li>
+                <li>Robotics and hardware</li>
+                <li>AI and quantitative finance</li>
+                <li>Structure, layout, alignment</li>
+              </ul>
+            </div>
+            <div class="half yang">
+              <h4>Yang <span>the half that puts things out</span></h4>
+              <ul>
+                <li>Theatre and the stage</li>
+                <li>MUN and public speaking</li>
+                <li>Guitar and music</li>
+                <li>Experiments with no spec</li>
+              </ul>
+            </div>
+          </div>
+          <p class="duality-note">Neither half is finished. Each keeps borrowing from the other.</p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= 03 · THINGS I EXPLORE ================= -->
+    <section class="section yin explore" id="explore">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">03</span> Things I explore</p>
+        <p class="section-intro">Five habits of attention. Not five skills.</p>
+
+        <!-- Each <details> is a row. Click a word to open it. Only one stays open
+             because they all share name="explore". -->
+        <details name="explore" open>
+          <summary><span class="num">01</span><span class="word">Build</span></summary>
+          <div class="detail-body">
+            <p class="lead">Turning an idea into something that runs.</p>
+            <p>Programming, web development, Python and a steady stream of frontend experiments. I like the moment a half-formed idea starts behaving like software.</p>
+            <ul class="tags"><li>Python</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+          </div>
+        </details>
+
+        <details name="explore">
+          <summary><span class="num">02</span><span class="word">Design</span></summary>
+          <div class="detail-body">
+            <p class="lead">Caring how it feels, not only whether it works.</p>
+            <p>Interfaces, layouts, typography and the small details that decide how something feels to use. Good design and good function are the same conversation.</p>
+            <ul class="tags"><li>UI / UX</li><li>Interaction</li><li>Layout</li><li>Typography</li></ul>
+          </div>
+        </details>
+
+        <details name="explore">
+          <summary><span class="num">03</span><span class="word">Explore</span></summary>
+          <div class="detail-body">
+            <p class="lead">Following the interesting thing to see where it goes.</p>
+            <p>AI and emerging technology, robotics and hardware, and the product ideas that sit somewhere between them.</p>
+            <ul class="tags"><li>AI</li><li>Robotics</li><li>Hardware</li><li>Product ideas</li></ul>
+          </div>
+        </details>
+
+        <details name="explore">
+          <summary><span class="num">04</span><span class="word">Communicate</span></summary>
+          <div class="detail-body">
+            <p class="lead">Ideas travel as far as you can explain them.</p>
+            <p>MUN, public speaking, leadership and working with other people. Building is half of it. Getting people to care is the other half.</p>
+            <ul class="tags"><li>MUN</li><li>Public speaking</li><li>Leadership</li><li>Collaboration</li></ul>
+          </div>
+        </details>
+
+        <details name="explore">
+          <summary><span class="num">05</span><span class="word">Create</span></summary>
+          <div class="detail-body">
+            <p class="lead">Everything that doesn't come with a spec.</p>
+            <p>Theatre, music, learning guitar, and experiments with no particular deadline or purpose.</p>
+            <ul class="tags"><li>Theatrics</li><li>Music</li><li>Guitar</li><li>Experiments</li></ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+
+    <!-- ================= 04 · THINGS I'VE BUILT ================= -->
+        <section class="section yang work" id="work">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">04</span> Things I've built</p>
+        <p class="section-intro">Eight projects, eight small worlds. Each one is labelled with what it really is, and what it isn't yet.</p>
+
+        <!-- ===== Project index: jump to any project ===== -->
+        <nav class="work-index" aria-label="Projects">
+          <ol>
+            <li><a href="#alpha-foundry"><span class="n">01</span><span class="t">Alpha Foundry</span><span class="s">Active development</span></a></li>
+            <li><a href="#wardrobeos"><span class="n">02</span><span class="t">WardrobeOS</span><span class="s">In development · iOS first</span></a></li>
+            <li><a href="#studyos"><span class="n">03</span><span class="t">StudyOS</span><span class="s">Local application</span></a></li>
+            <li><a href="#grime-time"><span class="n">04</span><span class="t">GRIME TIME</span><span class="s">Playable prototype</span></a></li>
+            <li><a href="#hermes-agent"><span class="n">05</span><span class="t">Hermes Agent Demo</span><span class="s">Workshop demonstrator</span></a></li>
+            <li><a href="#llm-pipeline"><span class="n">06</span><span class="t">LLM Pipeline Explorer</span><span class="s">Educational prototype</span></a></li>
+            <li><a href="#llm-playground"><span class="n">07</span><span class="t">LLM Playground</span><span class="s">Coursework prototype</span></a></li>
+            <li><a href="#manav-unfinished"><span class="n">08</span><span class="t">Manav, Unfinished</span><span class="s">Living project</span></a></li>
+          </ol>
+        </nav>
+
+        <h3 class="group-head"><span>Featured builds</span></h3>
+
+        <!-- ================= 01 · ALPHA FOUNDRY ================= -->
+        <article class="proj" id="alpha-foundry">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">01</span> <span class="cat">AI · Quantitative research · Multi-agent systems</span> <span class="status">● Active development</span></p>
+            <h3 class="project-name">Alpha Foundry</h3>
+          </header>
+
+          <div class="stage stage-alpha">
+            <div class="alpha-left">
+              <p class="tag-row"><b>LOCAL</b><b>HUMAN REVIEW</b><b>MANUAL BRAIN IMPORT</b></p>
+              <ol class="flow">
+                <li><span>01</span>Hypothesis</li>
+                <li><span>02</span>Expression</li>
+                <li><span>03</span>Validation</li>
+                <li><span>04</span>Manual BRAIN result</li>
+                <li><span>05</span>Diagnosis</li>
+                <li><span>06</span>Next experiment</li>
+              </ol>
+              <svg class="lineage" viewBox="0 0 320 150" role="img" aria-label="Schematic of an experiment lineage: one hypothesis branches into expressions, and each result suggests one controlled change.">
+                <g class="branches" fill="none" stroke="currentColor" stroke-width="1">
+                  <path d="M20 75 C70 75 70 30 120 30"/>
+                  <path d="M20 75 C70 75 70 75 120 75"/>
+                  <path d="M20 75 C70 75 70 120 120 120"/>
+                  <path d="M120 30 C165 30 165 15 210 15"/>
+                  <path d="M120 30 C165 30 165 50 210 50"/>
+                  <path d="M120 120 C165 120 165 105 210 105"/>
+                  <path d="M210 50 C250 50 250 50 290 50"/>
+                </g>
+                <g class="nodes" fill="var(--w-bg)" stroke="currentColor" stroke-width="1.2">
+                  <circle cx="20" cy="75" r="6"/><circle cx="120" cy="30" r="5"/><circle cx="120" cy="75" r="5"/><circle cx="120" cy="120" r="5"/>
+                  <circle cx="210" cy="15" r="4"/><circle cx="210" cy="50" r="4"/><circle cx="210" cy="105" r="4"/><circle cx="290" cy="50" r="4"/>
+                </g>
+                <text x="20" y="140" class="svg-note">SCHEMATIC · ONE CHANGE AT A TIME</text>
+              </svg>
+              <pre class="code-chip" aria-label="Example generated expression">rank(ts_rank(debt_lt, 252))</pre>
+            </div>
+            <figure class="alpha-shot">
+              <div class="shot-bar"><i></i><i></i><i></i><span>127.0.0.1:8000 · Studio</span></div>
+              <img src="assets/projects/alpha-foundry/studio-agent-trace.webp" width="1400" height="933" loading="lazy" alt="Real capture of the Alpha Foundry Studio: a trace of agents (hypothesis writer, verifier, queue manager) producing six candidate expressions such as group_rank(ebit / debt_lt, industry). No BRAIN results are shown.">
+              <figcaption>Real capture · local app · empty database · no BRAIN results</figcaption>
+            </figure>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A research workstation for turning alpha ideas into structured experiments. It coordinates specialised agents, keeps a record of every hypothesis and result, and helps decide what to test next, while leaving every real BRAIN run and submission under human control.</p>
+            <dl class="facts">
+              <dt>Why</dt>
+              <dd>Started after a workshop at Newton School of Technology: a place where AI and quantitative finance, two things I'm curious about, meet.</dd>
+              <dt>What it actually does</dt>
+              <dd>Generates hypotheses and Fast Expressions, checks them against a local operator catalogue and for duplicates, and queues them with the settings to select in BRAIN. I run them in BRAIN and paste the result back; it parses it, explains why it passed or failed, and suggests the next single change.</dd>
+              <dt>My contribution</dt>
+              <dd>Concept, direction and the manual BRAIN workflow it is built around. The code was written with AI coding assistants.</dd>
+              <dt>Built with</dt>
+              <dd>Python (standard library), SQLite, HTML, CSS, JavaScript. A local Python server with a static dashboard.</dd>
+              <dt>Current update</dt>
+              <dd>Two working surfaces: Studio (talk to the agents) and Lab (the day-to-day idea → result → next-test loop), plus an Autopilot queue and a Learn tab. Its test suite (213 tests) passes on the supplied snapshot.</dd>
+              <dt>Known limits</dt>
+              <dd>Live BRAIN simulation is disabled, not implemented. Submission is never automated. The optional Gemini / Anthropic helpers are written but not live-tested. Mock results are labelled MOCK and can never be approved.</dd>
+            </dl>
+            <details class="more">
+              <summary>How it works</summary>
+              <ul>
+                <li>An orchestrated chain of small rule-based agents: router, field scout, idea writer, hypothesis writer, verifier / duplicate checker, queue manager. Results go through a reader, recorder, diagnosis and follow-up planner.</li>
+                <li>Experiments, results and decisions are stored in SQLite with their lineage, so every idea keeps its history.</li>
+                <li>Diagnosis is rule-based (Fitness, Sharpe, turnover and the other checks). Triage values shown for untested ideas are estimates, not backtests.</li>
+                <li>Every approval needs a human; approving only marks an idea as ready for me to submit by hand.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <!-- ================= 02 · WARDROBEOS ================= -->
+        <article class="proj" id="wardrobeos">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">02</span> <span class="cat">Product design · iOS · Personalisation</span> <span class="status">● In development · iOS first</span></p>
+            <h3 class="project-name">WardrobeOS</h3>
+          </header>
+
+          <div class="stage stage-ward">
+            <div class="ward-closet">
+              <p class="stage-label">The closet <em>what I own</em></p>
+              <div class="rail" aria-hidden="true">
+                <svg viewBox="0 0 100 120" class="garment g-shirt"><path d="M50 4v8M50 12c-6 0-8-4-4-6M50 12L8 34l8 16 10-5v70h48V45l10 5 8-16z"/></svg>
+                <svg viewBox="0 0 100 120" class="garment g-jacket"><path d="M50 4v8M50 12c-6 0-8-4-4-6M50 12L10 32l6 20 10-4v72h48V48l10 4 6-20z"/><path d="M50 22l-12 40 12 8 12-8z" class="lapel"/></svg>
+                <svg viewBox="0 0 100 120" class="garment g-trouser"><path d="M50 4v8M50 12c-6 0-8-4-4-6M26 22h48l6 96H56L50 52l-6 66H20z"/></svg>
+                <svg viewBox="0 0 100 120" class="garment g-tee"><path d="M50 4v8M50 12c-6 0-8-4-4-6M50 12c-8 8-24 10-24 10L6 40l14 12 8-8v74h44V44l8 8 14-12-20-18s-16-2-24-10z"/></svg>
+              </div>
+              <ul class="swatches" aria-hidden="true"><li style="--c:#1f2a44"></li><li style="--c:#b08a5a"></li><li style="--c:#e6dccb"></li><li style="--c:#5d6b4a"></li><li style="--c:#3a3a3c"></li><li style="--c:#8c4b3f"></li></ul>
+            </div>
+            <div class="ward-outfit">
+              <p class="stage-label">Outfit suggestion <em>from the closet only</em></p>
+              <div class="strip" aria-hidden="true">
+                <svg viewBox="0 0 100 120" class="garment suggested"><path d="M50 12L8 34l8 16 10-5v70h48V45l10 5 8-16z"/></svg>
+                <span>+</span>
+                <svg viewBox="0 0 100 120" class="garment suggested"><path d="M26 22h48l6 96H56L50 52l-6 66H20z"/></svg>
+                <span>+</span>
+                <svg viewBox="0 0 100 120" class="garment suggested"><path d="M50 12L10 32l6 20 10-4v72h48V48l10 4 6-20z"/></svg>
+              </div>
+              <ul class="occasions"><li>Occasion</li><li>Vibe</li><li>Weather</li></ul>
+              <p class="legend"><i class="own"></i> an item I own <i class="sug"></i> a suggested combination, never an invented item</p>
+            </div>
+            <p class="stage-note">Illustration · not a screenshot · built from the app's real screen structure</p>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A private wardrobe system in development: catalogue what you own, find combinations for the occasion, and build a style memory from what you actually wear.</p>
+            <dl class="facts">
+              <dt>Verification status</dt>
+              <dd class="callout">The source exists through its ninth milestone, but per its own dev log it has <strong>not yet been compiled, analysed, built or run on a device</strong>. Gemini calls are mock-tested only. This is not a released or App Store app.</dd>
+              <dt>What the source covers</dt>
+              <dd>A digital closet (photos, search, filters, archive), wear history, a style profile that learns from what I wear, a bundled fashion knowledge asset (16 chapters, 83 rules, 77 colours), an offline outfit generator, Gemini text curation, outfit visualisation after an explicit photo-consent step, a wishlist with wardrobe-gap analysis, an Outfit Studio with item swapping, and encrypted local backup.</dd>
+              <dt>Product philosophy</dt>
+              <dd>One person's wardrobe. iOS first. The device database is the source of truth. Useful core flows work without AI, and AI may never invent an item that isn't in the closet.</dd>
+              <dt>My contribution</dt>
+              <dd>Product concept and direction. The code was written with AI coding assistants.</dd>
+              <dt>Built with</dt>
+              <dd>Flutter, Dart, Drift / SQLite, Riverpod, secure Keychain storage, Gemini integration.</dd>
+              <dt>Next step</dt>
+              <dd>Resolve dependencies, generate the database code, then analyse, test and run on a real iPhone. I'll update this entry from real evidence only.</dd>
+            </dl>
+            <details class="more">
+              <summary>Privacy by design</summary>
+              <ul>
+                <li>Clothes, photos and history stay on the device.</li>
+                <li>Outfit curation sends garment <em>descriptions</em>. Garment photos are only sent for a final selected-outfit visualisation, and only after consent.</li>
+                <li>Backups are encrypted and restored in two phases.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <!-- ================= 03 · STUDYOS ================= -->
+        <article class="proj" id="studyos">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">03</span> <span class="cat">Productivity · Personal software</span> <span class="status">● Local application · v1.0.0</span></p>
+            <h3 class="project-name">StudyOS</h3>
+          </header>
+
+          <div class="stage stage-study">
+            <div class="study-habits" aria-hidden="true">
+              <p class="stage-label">Habits <em>seven days</em></p>
+              <ul class="grid7">
+                <li class="on"></li><li class="on"></li><li class="on"></li><li></li><li class="on"></li><li class="on"></li><li class="today"></li>
+                <li class="on"></li><li></li><li class="on"></li><li class="on"></li><li class="on"></li><li></li><li class="today"></li>
+                <li></li><li class="on"></li><li class="on"></li><li></li><li class="on"></li><li class="on"></li><li class="today"></li>
+              </ul>
+            </div>
+            <div class="study-ring" role="img" aria-label="Illustration of a circular Pomodoro timer showing 25:00 and the word Focus.">
+              <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="86"/><circle class="arc" cx="100" cy="100" r="86" pathLength="100"/></svg>
+              <div class="time"><b>25:00</b><span>Focus</span></div>
+            </div>
+            <div class="study-tasks" aria-hidden="true">
+              <p class="stage-label">Tasks <em>by priority</em></p>
+              <ul>
+                <li class="p-high"><i></i>Task with a high priority</li>
+                <li class="p-mid"><i></i>Task with a medium priority</li>
+                <li class="p-low"><i></i>Task with a low priority</li>
+              </ul>
+              <p class="chips"><b>LOCAL</b><b>127.0.0.1</b><b>JSON FILE</b></p>
+            </div>
+            <p class="stage-note">Illustration · not a screenshot · static sample, no real data</p>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A local-first study companion that treats focus as something to record honestly: actual active time, habits, tasks and daily progress stay on my own machine.</p>
+            <dl class="facts">
+              <dt>What it actually does</dt>
+              <dd>A Today dashboard; a Pomodoro timer with focus, short, long and custom modes; saved focus sessions that record target, active time and overtime; daily habits with streaks and a seven-day history; tasks with due dates, priorities and filters; themes and accent colours; optional sound and notifications; JSON export and import.</dd>
+              <dt>The honest timer</dt>
+              <dd>Time is accounted from timestamps, so paused time never counts and the clock stays correct across refreshes and inactive tabs. Past the target it keeps counting as overtime instead of silently switching phase.</dd>
+              <dt>Privacy</dt>
+              <dd>No accounts, cloud sync, analytics or remote database. A small local server on loopback (127.0.0.1) keeps everything in one JSON file. It is not a cloud productivity SaaS.</dd>
+              <dt>My contribution</dt>
+              <dd>Concept and direction. The code was written with AI coding assistants.</dd>
+              <dt>Built with</dt>
+              <dd>React, TypeScript, Vite, plain CSS, and a small Node.js server using built-in http and file modules.</dd>
+              <dt>Current update</dt>
+              <dd>Version 1.0.0 of the supplied archive, which evolved from an earlier prototype called Right Now (it can migrate that data). Its 44 logic, timer and server tests pass.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <!-- ================= 04 · GRIME TIME ================= -->
+        <article class="proj" id="grime-time">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">04</span> <span class="cat">Game development · 3D · Interactive systems</span> <span class="status">● Playable prototype · changelog 0.9.4</span></p>
+            <h3 class="project-name">GRIME TIME</h3>
+          </header>
+
+          <figure class="stage stage-game">
+            <img src="assets/projects/grime-time/gameplay-lobby-v0.9.4.webp" width="1600" height="900" loading="lazy" alt="A real frame from the current GRIME TIME build: first-person view down the lobby corridor toward the Warden, holding a mop, with the minimap, mission panel, cleanliness and inspection-heat bars, stamina and ability HUD.">
+            <div class="game-shade" aria-hidden="true"></div>
+            <div class="game-title">
+              <p class="game-meta">Real frame · current build · lobby, ground floor</p>
+              <p class="game-tag">The cleaner you get, the worse it gets.</p>
+            </div>
+            <p class="game-build" aria-hidden="true">BUILD 0.9.4 <i></i> STAINZA RESIDENCY</p>
+          </figure>
+
+          <div class="copy">
+            <p class="project-summary">A first-person hostel-world game where cleaning is only the beginning. Explore Stainza Residency, deal with its characters and systems, and find out why every successful cleanup makes the next shift worse.</p>
+            <dl class="facts">
+              <dt>What it is</dt>
+              <dd>An action-comedy set in a fictional student hostel. It began as a chaotic cleaning sandbox and grew into hostel exploration, maintenance, NPCs, missions, a boss encounter and a more tactical, shift-based game feel.</dd>
+              <dt>What is implemented</dt>
+              <dd>A multi-floor hostel with a courtyard, six surface-specific cleaning tools, NPCs with routines, a Warden with sight and suspicion, missions and side activities, a separate Samukh boss arena, shifts with cleanliness targets, abilities, a tactical HUD, post-processing, and, in 0.9.4, jointed human characters with walk cycles, faces, hair variations and outlines.</dd>
+              <dt>My contribution</dt>
+              <dd>Concept, art direction and playtesting. Built together with Claude and GPT.</dd>
+              <dt>Built with</dt>
+              <dd>JavaScript, a custom WebGL renderer (no engine or Three.js), HTML and CSS for the HUD, procedural geometry. Modular ES-module source, bundled into one standalone HTML file.</dd>
+              <dt>Current update</dt>
+              <dd>Latest changelog entry 0.9.4, "Human characters". The 121-test suite passes on this snapshot, and the standalone build matches its source.</dd>
+              <dt>Known limits</dt>
+              <dd>An actively developed prototype, not a finished game. Planned areas and features are roadmap, not shipped. Some documents in the archive (README, package metadata) still describe older versions. The frame above was captured with software rendering, so lighting and speed on a real GPU will differ.</dd>
+            </dl>
+            <details class="more">
+              <summary>Visual direction · concept boards, not gameplay</summary>
+              <div class="concepts">
+                <figure><img src="assets/projects/grime-time/concept-reference-moodboard.webp" width="900" height="600" loading="lazy" alt="Concept reference board: characters and world moodboard for GRIME TIME."><figcaption>Concept reference · characters and world</figcaption></figure>
+                <figure><img src="assets/projects/grime-time/concept-reference-ui-style.webp" width="900" height="600" loading="lazy" alt="Concept reference board: gameplay UI and style direction for GRIME TIME."><figcaption>Concept reference · UI and style</figcaption></figure>
+              </div>
+            </details>
+          </div>
+        </article>
+
+        <!-- ================= S&AI COLLECTION ================= -->
+        <h3 class="group-head"><span>S&amp;AI / Exploring language models and agents</span></h3>
+        <p class="group-note">Three related experiments from S&amp;AI learning and workshop work. Each one is separate, with its own idea and its own way of looking.</p>
+
+        <!-- ================= 05 · HERMES ================= -->
+        <article class="proj" id="hermes-agent">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">05</span> <span class="cat">S&amp;AI · Agentic AI · Python</span> <span class="status">● Workshop demonstrator</span></p>
+            <h3 class="project-name">Hermes Agent Demo</h3>
+          </header>
+
+          <div class="stage stage-hermes">
+            <ol class="loop" aria-label="The agent loop">
+              <li style="--n:0"><b>User</b><span>asks</span></li>
+              <li style="--n:1"><b>Hermes model</b><span>decides</span></li>
+              <li style="--n:2"><b>&lt;tool_call&gt;</b><span>JSON request</span></li>
+              <li style="--n:3"><b>Python tool</b><span>tools.py runs it</span></li>
+              <li style="--n:6" class="r"><b>Final answer</b><span>no tool call left</span></li>
+              <li style="--n:5" class="r"><b>Hermes model</b><span>reads the result</span></li>
+              <li style="--n:4" class="r"><b>&lt;tool_response&gt;</b><span>result returns</span></li>
+            </ol>
+            <div class="term">
+              <p class="term-bar">mock mode · scripted model</p>
+<pre>$ python agent.py --mock --raw "what is 17*23+4?"
+&lt;tool_call&gt;
+{"name": "calculator", "arguments":
+  {"expression": "17*23+4"}}
+&lt;/tool_call&gt;
+  → step 1: calculator(...)
+  ← {"result": 395}
+Here's what I found: {"result": 395}</pre>
+            </div>
+            <p class="stage-chips"><b>calculator</b><b>get_current_time</b><b>save_note</b><b>search_notes</b><span>Local model · Python tools · Max 6 steps</span></p>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A small, inspectable agent harness built to understand what actually happens behind tool-using AI: the model asks, Python executes, the result comes back, and the loop continues until the model can answer.</p>
+            <dl class="facts">
+              <dt>What it actually does</dt>
+              <dd>An open-source Hermes model, served locally (typically through Ollama), is asked a question. If it replies with a tool call, the harness runs the matching Python function and feeds the result back, and repeats until the model gives a plain answer. A step limit stops a confused model from looping forever. A mock mode runs the same loop offline with a scripted model.</dd>
+              <dt>The four tools</dt>
+              <dd>A safe arithmetic calculator (a restricted AST evaluator), the current time in a given timezone, save a note to a local JSON file, and search saved notes.</dd>
+              <dt>My contribution</dt>
+              <dd>Built for the workshop, to learn and demonstrate the loop. Written with AI coding assistance.</dd>
+              <dt>Built with</dt>
+              <dd>Python 3.9+ and the standard library only. A local Hermes model through Ollama or any OpenAI-compatible local server.</dd>
+              <dt>Known limits</dt>
+              <dd>A teaching tool of about 330 lines, not an autonomous production agent framework. The point is that the whole loop fits in a few readable files.</dd>
+            </dl>
+            <details class="more">
+              <summary>What each file teaches</summary>
+              <ul>
+                <li><code>agent.py</code> · the loop and its step guard.</li>
+                <li><code>hermes.py</code> · building the system prompt with <code>&lt;tools&gt;</code>, parsing <code>&lt;tool_call&gt;</code>, formatting <code>&lt;tool_response&gt;</code>.</li>
+                <li><code>tools.py</code> · a <code>@tool</code> decorator that derives a JSON schema from type hints and docstrings.</li>
+                <li><code>llm.py</code> · a tiny OpenAI-compatible client and the scripted mock model.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <!-- ================= 06 · LLM PIPELINE EXPLORER ================= -->
+        <article class="proj" id="llm-pipeline">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">06</span> <span class="cat">S&amp;AI · Educational visualisation · 24 Nov 2026 class</span> <span class="status">● Educational prototype</span></p>
+            <h3 class="project-name">LLM Pipeline Explorer</h3>
+          </header>
+
+          <div class="stage stage-pipe">
+            <ol class="pipe">
+              <li>
+                <h4>Raw text</h4>
+                <p class="raw">The cat danced on the mat.</p>
+              </li>
+              <li>
+                <h4>Tokens</h4>
+                <p class="toks"><span>the</span><span>cat</span><span class="u">d</span><span class="u">##a</span><span class="u">##n</span><span class="u">##c</span><span class="u">##e</span><span class="u">##d</span><span>on</span><span>the</span><span>mat</span><span>.</span></p>
+                <p class="cap">"danced" is unknown, so it is broken into pieces</p>
+              </li>
+              <li>
+                <h4>Vocabulary IDs</h4>
+                <p class="ids"><span>2</span><span>3</span><span class="u">0</span><span class="u">0</span><span class="u">0</span><span class="u">0</span><span class="u">0</span><span class="u">0</span><span>5</span><span>2</span><span>6</span><span>1</span></p>
+                <p class="cap">0 = [UNK]</p>
+              </li>
+              <li>
+                <h4>Character trigrams</h4>
+                <p class="tri"><span>the</span><span>hec</span><span>eca</span><span>cat</span><span>ats</span><span>tsa</span><span>sat</span><span>ato</span><span>…</span></p>
+                <p class="cap">from "The cat sat on the mat." · each trigram is hashed into one of 64 buckets</p>
+              </li>
+              <li>
+                <h4>Cosine similarity</h4>
+                <div class="sim">
+                  <p><span>cat · bat</span><i style="--v:84.2"></i><b>0.842</b></p>
+                  <p><span>cat · kitten</span><i style="--v:50.1"></i><b>0.501</b></p>
+                </div>
+                <p class="cap">"The cat sat on the mat." against "The bat sat on the mat." and "A kitten rested on the rug." · spelling is compared, meaning is not</p>
+              </li>
+              <li>
+                <h4>3D plot</h4>
+                <svg class="scatter" viewBox="0 0 140 110" role="img" aria-label="Projection of eight sentences in the spelling-feature map. The cat and bat sentences sit close together."><g class="axes" stroke="currentColor" stroke-width=".6" fill="none"><path d="M8 100H132M8 100V6M8 100l22-14"/></g><circle cx="70.1" cy="32.7" r="3.4" class="hi"/><text x="75.1" y="28.7">S1</text><circle cx="14.0" cy="80.8" r="2.6" class=""/><text x="19.0" y="76.8">S2</text><circle cx="41.6" cy="49.2" r="3.4" class="hi"/><text x="46.6" y="45.2">S3</text><circle cx="73.4" cy="59.5" r="2.6" class=""/><text x="78.4" y="55.5">S4</text><circle cx="126.0" cy="57.6" r="2.6" class=""/><text x="131.0" y="53.6">S5</text><circle cx="83.6" cy="37.9" r="2.6" class=""/><text x="88.6" y="33.9">S6</text><circle cx="76.1" cy="10.0" r="2.6" class=""/><text x="81.1" y="6.0">S7</text><circle cx="47.3" cy="94.0" r="2.6" class=""/><text x="52.3" y="90.0">S8</text></svg>
+                <p class="cap">spelling-feature map, projected</p>
+              </li>
+            </ol>
+            <p class="stage-note">Sentences and numbers are computed from the tool's own algorithm</p>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A hands-on visualisation of how text can be broken into tokens and converted into numerical features, then compared through vector similarity.</p>
+            <dl class="facts">
+              <dt>What it actually does</dt>
+              <dd>Editable training sentences become a vocabulary with counts and IDs. A sentence is tokenised, with unknown words broken into character pieces. Sentences are turned into hashed character-trigram features, compared with cosine similarity, listed as closest pairs and plotted in 3D. You can add your own sentence and compare it with the rest.</dd>
+              <dt>What the plot is, and isn't</dt>
+              <dd class="callout">The vectors are <strong>spelling-based</strong>, from hashed character trigrams. They are not semantic embeddings and no transformer runs. That is why "cat" and "bat" land closer than "cat" and "kitten". A Meaning-based option appears in the interface but is not implemented in this version.</dd>
+              <dt>My contribution</dt>
+              <dd>Built during S&amp;AI class work to understand the pipeline. Written with AI coding assistance.</dd>
+              <dt>Built with</dt>
+              <dd>HTML, CSS, vanilla JavaScript and Plotly.js.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <!-- ================= 07 · LLM PLAYGROUND ================= -->
+        <article class="proj" id="llm-playground">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">07</span> <span class="cat">S&amp;AI · LLM experimentation</span> <span class="status">● Coursework prototype</span></p>
+            <h3 class="project-name">LLM Playground</h3>
+          </header>
+
+          <figure class="stage stage-play">
+            <img src="assets/projects/llm-playground/console-empty-state.webp" width="1360" height="860" loading="lazy" alt="Real capture of the LLM Playground in its empty state: model selector, an empty API key field, temperature 0.7, max tokens 300, an editable few-shot prompt analysed as two answered examples, and empty speed and token metrics.">
+            <div class="play-shade" aria-hidden="true"></div>
+            <figcaption>
+              <span class="chip">openai/gpt-oss-20b</span><span class="chip">temp 0.7</span><span class="chip">max 300 tokens</span>
+              <em>Real capture · empty state · no key, no request made</em>
+            </figcaption>
+          </figure>
+
+          <div class="copy">
+            <p class="project-summary">A small model playground for testing how prompt structure and generation settings shape a response, while exposing the timing and token metrics behind each run.</p>
+            <dl class="facts">
+              <dt>What it actually does</dt>
+              <dd>Pick a model (GPT-OSS or Llama), set temperature, an output-token budget and stop sequences, and run a prompt against Groq with a streamed response. It detects few-shot patterns and prompting techniques (role, chain-of-thought wording, negative and format constraints) and reports time to first token, total time, tokens per second and token usage. It explains invalid keys, rate limits, unavailable models and context limits in plain language.</dd>
+              <dt>Privacy</dt>
+              <dd>You supply your own Groq key. It stays in the browser tab and is sent only to Groq when you run a prompt. This portfolio never includes a key and makes no request. The "LIVE" badge in the capture belongs to the original tool.</dd>
+              <dt>My contribution</dt>
+              <dd>Built during S&amp;AI coursework to explore inference behaviour. Written with AI coding assistance.</dd>
+              <dt>Built with</dt>
+              <dd>HTML, CSS, vanilla JavaScript and Groq's OpenAI-compatible chat-completions endpoint.</dd>
+              <dt>Known limit</dt>
+              <dd>A "View code" button is still disabled, reserved for a later stage.</dd>
+            </dl>
+          </div>
+        </article>
+
+        <h3 class="group-head"><span>Personal identity</span></h3>
+
+        <!-- ================= 08 · MANAV, UNFINISHED ================= -->
+        <article class="proj" id="manav-unfinished">
+          <header class="proj-head">
+            <p class="project-meta"><span class="accent">08</span> <span class="cat">Personal site · Identity</span> <span class="status">● Living project · Revision 01</span></p>
+            <h3 class="project-name">Manav, Unfinished</h3>
+          </header>
+
+          <div class="stage stage-self">
+            <div class="self-halves" aria-hidden="true"><i></i><i></i></div>
+            <svg class="self-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg>
+            <figure class="self-shot">
+              <img src="assets/projects/manav-unfinished/hero-and-split.webp" width="1440" height="900" loading="lazy" alt="This website's hero: MANAV DUGAR in large type across a black and ivory split, with a yin-yang that has one dot still to draw.">
+              <figcaption>The hero · the split follows the cursor</figcaption>
+            </figure>
+            <figure class="self-film">
+              <img src="assets/projects/manav-unfinished/opening-sequence-keyframes.webp" width="1928" height="804" loading="lazy" alt="Six key frames of the opening sequence: darkness, the yin-yang forming, the reveal, the name rising, the identity, and the handoff into the page.">
+              <figcaption>The First Frame · opening sequence key frames</figcaption>
+            </figure>
+          </div>
+
+          <div class="copy">
+            <p class="project-summary">A personal digital identity built around the idea that a portfolio can be a living work rather than a finished résumé.</p>
+            <dl class="facts">
+              <dt>What it actually does</dt>
+              <dd>A cinematic opening, a black and ivory split that follows the cursor, a yin / yang theme swap, a custom cursor, a particle field, a full-screen index, a playable guitar, and a mobile layout. It respects reduced-motion settings and works without JavaScript.</dd>
+              <dt>My contribution</dt>
+              <dd>Concept, art direction and content. The code was written together with Claude, so this is a collaboration, not a solo build.</dd>
+              <dt>Built with</dt>
+              <dd>HTML, CSS and vanilla JavaScript. No frameworks, no libraries.</dd>
+              <dt>Current update</dt>
+              <dd>This Work section was rebuilt as a project archive. The site is never finished, on purpose.</dd>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+    <!-- ================= 05 · THE JOURNEY ================= -->
+    <section class="section yin journey" id="journey">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">05</span> The journey</p>
+        <p class="section-intro">How I got here. Roughly, and not finished.</p>
+
+        <!-- An ordered list <ol>. The line down the side is drawn by CSS.
+             No dates are shown because none were given. To add one, put it
+             after "Chapter 01", like: Chapter 01 · 2024 -->
+        <ol class="timeline">
+          <li>
+            <p class="chapter-no">Chapter 01</p>
+            <h3>First lines of code</h3>
+            <p>Curiosity about how software does what it does slowly turned into wanting to write some.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 02</p>
+            <h3>Python, HTML, CSS, JavaScript</h3>
+            <p>Python for logic. The web trio for everything you can see and click.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 03</p>
+            <h3>Robotics and making</h3>
+            <p>Robotics projects and maker-style learning. Code that has to work in the physical world, where it can't hide behind a screen.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 04</p>
+            <h3>Finding a voice</h3>
+            <p>MUN: a Special Mention, and a stint as Vice Chairperson. Leadership that mostly looked like listening and then explaining.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 05</p>
+            <h3>On stage</h3>
+            <p>Theatre, and a Theatrics trophy. Another way of working out how to communicate an idea.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 06</p>
+            <h3>Computer Science</h3>
+            <p>Turning the hobby into a degree, and carrying on exploring beyond the syllabus.</p>
+          </li>
+          <li>
+            <p class="chapter-no">Chapter 07</p>
+            <h3>AI and building products</h3>
+            <p>Technology and AI-oriented workshops, and an itch to build real products instead of just reading about them.</p>
+          </li>
+          <li class="now-chapter">
+            <p class="chapter-no">Chapter 08</p>
+            <h3>Now<span class="caret"></span></h3>
+            <p>Still being written.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+
+    <!-- ================= 06 · BEYOND THE SCREEN ================= -->
+    <section class="section yang beyond" id="beyond">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">06</span> Beyond the screen</p>
+        <p class="beyond-title">Not everything is a repo.</p>
+
+        <div class="beyond-grid">
+          <div>
+            <!-- Six guitar strings. Hover over a string and it wobbles (CSS). Click one and script.js plays its note. -->
+            <div class="strings" aria-label="Six guitar strings. Hover over one to pluck it, click for sound.">
+              <div class="string s1" data-freq="82.41"><span>E</span><i></i></div>
+              <div class="string s2" data-freq="110"><span>A</span><i></i></div>
+              <div class="string s3" data-freq="146.83"><span>D</span><i></i></div>
+              <div class="string s4" data-freq="196"><span>G</span><i></i></div>
+              <div class="string s5" data-freq="246.94"><span>B</span><i></i></div>
+              <div class="string s6" data-freq="329.63"><span>e</span><i></i></div>
+            </div>
+            <p class="label">Hover a string to pluck it, click for sound. Standard tuning, beginner fingers.</p>
+          </div>
+
+          <ul class="beyond-list">
+            <li><h3><span>01</span> Guitar</h3><p>Learning. Progress is audible.</p></li>
+            <li><h3><span>02</span> Public speaking</h3><p>A mic, a point to make and a room that's listening.</p></li>
+            <li><h3><span>03</span> Theatre</h3><p>The part of me that isn't a compiler.</p></li>
+            <li><h3><span>04</span> Tinkering</h3><p>Robotics and wires: things that move when you tell them to. Eventually.</p></li>
+            <li><h3><span>05</span> Design</h3><p>I notice alignment before I notice content.</p></li>
+            <li><h3><span>06</span> New things</h3><p>Workshops, events, rabbit holes. Mostly yes.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= 07 · ON THE BENCH (what I'm into right now) ================= -->
+    <section class="section yin now" id="now">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">07</span> On the bench</p>
+        <p class="section-intro">What currently has my attention. Written by hand, last revised 2 Nov 2026.</p>
+
+        <!-- To add something: copy one <li>...</li> line and change the words. -->
+        <div class="now-grid">
+          <div>
+            <h3 class="now-label">Learning</h3>
+            <ul>
+              <li>Guitar</li>
+              <li>Computer Science, and what lives beyond the syllabus</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="now-label">Building</h3>
+            <ul>
+              <li>Alpha Foundry</li>
+              <li>This website, revision 01</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="now-label">Experimenting</h3>
+            <ul>
+              <li>AI agents and agentic workflows</li>
+              <li>Motion, type and spacing in plain CSS</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="now-label">Reading &amp; discovering</h3>
+            <ul>
+              <li>Reading: Atomic Habits (in progress)</li>
+              <li>Exploring: the limits of vibe coding by trial and error</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="now-label">Ideas worth exploring</h3>
+            <ul>
+              <li>Where AI meets quantitative finance</li>
+              <li>Building a working prototype</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= 08 · LET'S CONNECT ================= -->
+    <section class="section yang contact" id="contact">
+      <div class="wrap">
+        <p class="section-label"><span class="accent">08</span> Let's connect</p>
+        <p class="contact-title">Have an interesting idea?</p>
+        <p class="contact-copy">I'm always interested in good conversations, interesting problems and things worth building.</p>
+
+        <ul class="contact-links">
+          <li><a class="c-row" href="mailto:dugarmanav22@gmail.com"><span class="c-n">01</span><span class="c-l">Email<em>Write to me</em></span><span class="c-v">dugarmanav22@gmail.com</span><span class="c-a" aria-hidden="true">→</span></a></li>
+          <li><a class="c-row" href="https://www.linkedin.com/in/manav-dugar-39305a403/" target="_blank" rel="noopener noreferrer"><span class="c-n">02</span><span class="c-l">LinkedIn<em>Say hello</em></span><span class="c-v">linkedin.com/in/manav-dugar</span><span class="c-a" aria-hidden="true">↗</span></a></li>
+          <li><a class="c-row" href="https://github.com/ManavTheOG" target="_blank" rel="noopener noreferrer"><span class="c-n">03</span><span class="c-l">GitHub<em>Read the code</em></span><span class="c-v">github.com/ManavTheOG</span><span class="c-a" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <!-- Top: black and white halves again, with the word inverting across the line.
+         The last letter is faded: never quite finished. Hover over it and it finishes. -->
+    <div class="foot-top">
+      <div class="wrap">
+        <p class="foot-word" aria-hidden="true">Unfinishe<span class="unlit">d</span></p>
+      </div>
+    </div>
+    <div class="wrap foot-bottom">
+      <div class="foot-row">
+        <p class="foot-id"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#mark"/></svg> Manav Dugar · 2026</p>
+        <p>Revision 01 · 2 Nov 2026</p>
+        <p>This page is 99% done. On purpose.</p>
+        <a href="#top">Back to top ↑</a>
+      </div>
+      <p class="foot-small">Plain HTML, CSS and JavaScript. No framework, no build step. <span class="js-only">Press Y to swap yin and yang. Your time: <span class="clock"></span>. <button class="replay" type="button">Replay opening ↺</button></span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

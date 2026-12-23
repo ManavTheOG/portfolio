@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="Manav Dugar monogram"><title>Manav Dugar</title><defs><linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="46" y2="92"><stop offset="0" stop-color="#ebe7dc" stop-opacity="0"/><stop offset="1" stop-color="#ebe7dc" stop-opacity=".7"/></linearGradient></defs>
+  <!-- the D: a crescent, thick on the right, tapering to two tips -->
+  <path d="M50 8A42 42 0 0 1 50 92A50 50 0 0 0 50 8Z" fill="#ebe7dc"/>
+  <!-- the M: structure, logic -->
+  <path d="M19 72V36L32.5 56L46 36V72" fill="none" stroke="#ebe7dc" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="10"/>
+  <!-- the solid dot, and the open ring: what is still unfinished -->
+  <circle cx="60.5" cy="31" r="4.4" fill="#ebe7dc"/>
+  <circle cx="60.5" cy="69" r="5.2" fill="none" stroke="#ebe7dc" stroke-width="2"/>
+  <!-- the faint outline of the missing half, and two construction ticks -->
+  <path d="M50 8A42 42 0 0 0 50 92" fill="none" stroke="url(#fade)" stroke-width="1.6"/>
+  <path d="M50 0V5M50 95V100" stroke="#ebe7dc" stroke-width="1.2" opacity=".6"/>
+</svg>
